@@ -74,3 +74,17 @@ statements from `schema.sql` to enable the review planner.
 ### 音节辅助
 
 卡面外的英文按参考音节分别加下划线，不修改图片、原英文名称或真人判定。`rings/syllables.js` 覆盖 270 个默认物品，音节数对照 [CMUdict](https://github.com/cmusphinx/cmudict)，展示用的字母分段人工整理，非严格音标或断词规则。保留 CMUdict 许可于 `rings/CMUDICT-LICENSE.txt`。多读法词显示差异提示，专有名称显示参考读法；如 CAMERA、TOWEL、TIRE 等由全知者统一本局读法。未知导入词不自动猜测音节。
+
+
+## 行间 · 公开小说书架
+
+入口 `/reader/`，首页导航有“小说书架”。任何人可阅读，仅现有网站管理员可上传、编辑简介、下架和恢复。点击“管理书架”使用原管理员口令登录。仅支持上传自己的 TXT / EPUB 文件，不接入小说采集源。每本最大 10 MiB，按文件哈希避免重复上传。
+
+- 阅读：手机与桌面布局、TXT 自动识别章节（无章节时分节）、UTF-8 / GB18030 / UTF-16 编码识别与手动切换；EPUB 由 Epub.js 0.3.93 排版，支持目录、滚动/翻页和全文搜索。
+- 进度：自动保存、继续阅读、滑条跳转、书签和带位置的笔记；所有访客记录保存在本浏览器 localStorage，尚无账号跨设备同步。设置内可导出/合并导入 JSON 阅读记录备份。
+- 样式：字号、行距、字体、正文宽度、日间/暖纸/夜间；桌面支持全屏。示例为自编的本地试读，不会自动公开上传任何个人文件。
+- 存储：沿用 `SITE_DB` D1，首次请求自动创建独立 `reader_books` / `reader_chunks` 表；书籍原文件按 128 KiB 分段并进行 base64 存储，单本事务写入，不修改其他业务表。不需要新增绑定。此方案适合个人规模书架，书籍较多或文件较大时应迁移到 R2 对象存储；base64 有约 1/3 容量开销。
+- 下架是可恢复操作，游客无法读取已下架文件；管理员仍可查看并恢复，文件仍占数据库容量。公开阅读的书也可下载原文件。
+- EPUB 内容经 DOMPurify 清理，禁用书内脚本并设置独立 CSP，阻止外部资源加载。依赖固定版本静态自托管，许可和版本见 `/reader/credits.html`，不依赖外部 CDN。只支持无 DRM 的 EPUB。
+
+本地预览：`node scripts/reader-local.mjs`，本地管理员口令仅为 `reader-local-only`，只绑定 127.0.0.1；开发数据在临时目录的独立 SQLite 文件。此工具需 Python 3（仅开发测试使用，线上不需要）。验证：`node --test tests/reader.test.mjs tests/rings.test.mjs`，包括真实 SQLite 上传分片还原、权限、跨站拒绝、重复文件、大小限制、事务回滚和上下架。
