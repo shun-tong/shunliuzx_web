@@ -6,11 +6,11 @@
   <meta name="theme-color" content="#f5f2eb">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' blob: data:; connect-src 'self' blob:; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
   <title>行间 · shunliuzx 的书架</title>
-  <link rel="stylesheet" href="/reader/reader.css?v=20261128-2">
+  <link rel="stylesheet" href="/reader/reader.css?v=20261128-volumes">
   <script defer src="/reader/vendor/jszip.min.js"></script>
   <script defer src="/reader/vendor/epub.min.js"></script>
   <script defer src="/reader/vendor/purify.min.js"></script>
-  <script type="module" src="/reader/reader.js?v=20261128-1"></script>
+  <script type="module" src="/reader/reader.js?v=20261128-volumes"></script>
 </head>
 <body>
   <div id="library">
@@ -19,15 +19,15 @@
       <section class="hero"><div><p class="eyebrow">给故事留一段安静的时间</p><h1>翻开一本，<br>走进另一种生活。</h1><p class="intro">这里收放 shunliuzx 上传的小说。读到哪里，书签记得。</p><div class="hero-actions"><button id="continue" class="primary" hidden>继续上次阅读</button><button id="sample" class="quiet">试读一段示例 <span aria-hidden="true">↗</span></button></div></div><div class="hero-art" aria-hidden="true"><div class="paper-back"></div><div class="paper-front"><span>READ SLOWLY</span><b>字里行间</b><i>总有一个故事<br>值得慢慢读完。</i></div></div></section>
       <section id="admin" class="admin-panel" hidden>
         <form id="login-form"><h2>管理员登录</h2><p class="muted">使用网站原有的管理员口令。</p><label>管理员口令<input type="password" name="password" required autocomplete="current-password"></label><button class="primary">登录</button></form>
-        <div id="upload-area" hidden><div class="section-heading"><h2>管理书架</h2><button id="logout" class="quiet">退出管理员</button></div><form id="upload-form"><label class="file-label">选择小说文件<input id="book-file" name="file" type="file" accept=".txt,.epub" required><small>支持 TXT / EPUB，自动识别，单本最多 10 MB。上传后任何人都可阅读。</small></label><div class="form-row"><label>书名<input name="title" maxlength="120" placeholder="默认使用文件名"></label><label>作者<input name="author" maxlength="100" placeholder="可选"></label></div><label>简介<textarea name="description" maxlength="2000" rows="3" placeholder="给这本书写一小段介绍"></textarea></label><button class="primary">上传并公开</button></form></div>
+        <div id="upload-area" hidden><div class="section-heading"><h2>管理书架</h2><button id="logout" class="quiet">退出管理员</button></div><form id="upload-form"><label class="file-label">选择小说文件<input id="book-file" name="file" type="file" accept=".txt,.epub" required><small>支持 TXT / EPUB，自动识别，单本最多 10 MB。上传后任何人都可阅读。TXT 可单独用“第一卷 卷名”和“第一章 章名”建立分级目录。<a href="/reader/example-volumes.txt" download>下载分卷示例</a></small></label><div class="form-row"><label>书名<input name="title" maxlength="120" placeholder="默认使用文件名"></label><label>作者<input name="author" maxlength="100" placeholder="可选"></label></div><label>简介<textarea name="description" maxlength="2000" rows="3" placeholder="给这本书写一小段介绍"></textarea></label><button class="primary">上传并公开</button></form></div>
       </section>
       <section class="shelf-section"><div class="section-heading"><div><p class="eyebrow">THE COLLECTION</p><h2>书架 <span id="book-count">—</span></h2></div><div class="shelf-tools"><label class="search-label"><span class="sr-only">搜索书架</span><input type="search" id="shelf-search" placeholder="搜索书名、作者"></label><label><span class="sr-only">书架排序</span><select id="sort"><option value="new">最近上架</option><option value="title">书名排序</option><option value="recent">最近阅读</option></select></label></div></div><p id="shelf-status" role="status">正在打开书架…</p><div id="books" class="books"></div></section>
       <footer><span>书放在这里，故事去往别处。</span><span>进度、书签、笔记保存在本浏览器，可在阅读设置中导出备份。 <a href="/reader/credits.html">开源组件</a></span></footer>
     </main>
   </div>
   <section id="reader" hidden aria-label="小说阅读器">
-    <header class="reader-header"><div><button id="back" class="quiet">← 书架</button><span id="reading-title"></span></div><nav aria-label="阅读工具"><button id="toc-open">目录</button><button id="search-open">搜索</button><button id="mark-open">书签 / 笔记</button><button id="settings-open">Aa 设置</button><button id="fullscreen" aria-label="切换全屏">全屏</button></nav></header>
-    <main id="reading-surface"><article id="text-content" tabindex="0"></article><div id="epub-content" hidden></div></main>
+    <header class="reader-header"><div><button id="back" class="quiet">← 书架</button><span id="reading-title"></span></div><nav aria-label="阅读工具"><button id="toc-open" aria-controls="toc-sidebar" aria-expanded="false">目录</button><button id="search-open">搜索</button><button id="mark-open">书签 / 笔记</button><button id="settings-open">Aa 设置</button><button id="fullscreen" aria-label="切换全屏">全屏</button></nav></header>
+    <div class="reader-body"><aside id="toc-sidebar" aria-label="小说目录" hidden><div class="toc-heading"><h2>目录</h2><button id="toc-close" aria-label="收起目录">收起</button></div><label class="toc-filter-label"><span class="sr-only">查找卷或章节</span><input type="search" id="toc-filter" placeholder="查找卷或章节"></label><nav id="toc-list" aria-label="卷与章节"></nav></aside><button id="toc-shade" aria-label="关闭目录遮罩" hidden></button><main id="reading-surface"><div id="text-viewport"><article id="text-content" tabindex="0"></article></div><div id="epub-content" hidden></div></main></div>
     <div class="reader-footer"><button id="prev">← 上一章</button><div><span id="position">准备阅读…</span><label><span class="sr-only">跳转阅读进度</span><input type="range" id="progress" min="0" max="1000" value="0"></label></div><button id="next">下一章 →</button></div>
   </section>
   <dialog id="tools"><div class="dialog-heading"><h2 id="tool-title"></h2><button id="tool-close" aria-label="关闭面板">关闭</button></div><div id="tool-content"></div></dialog>

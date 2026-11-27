@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import { webcrypto } from 'node:crypto';
-import { decodeNovel, splitChapters, searchChapters } from '../reader/text.js';
+import { decodeNovel, splitChapters, searchChapters, chapterTree, restoredChapter } from '../reader/text.js';
 import { SqliteDatabase } from '../scripts/sqlite-local.mjs';
 import { sign } from '../functions/_lib.js';
 import { onRequestGet, onRequestPost, onRequestPatch } from '../functions/api/books.js';
@@ -57,4 +57,22 @@ test('public library enforces admin uploads, atomic chunk storage, duplicate pre
     await assert.rejects(database.batch([database.prepare("INSERT INTO reader_books (id,title,format,size) VALUES ('atomic','failed','txt',3)"),database.prepare("INSERT INTO nonexistent VALUES ('failure')")]));
     assert.equal(await database.prepare("SELECT id FROM reader_books WHERE id = 'atomic'").first(),null);
   }finally{rmSync(dir,{recursive:true,force:true});}
+});
+
+
+test('volumes group chapters, retain prefaces and migrate earlier flat chapter progress',()=>{
+  const chapters=splitChapters('序言\n开场。\n第一卷 山间\n第一章 出发\n正文甲。\n第二章 来信\n正文乙。\n第二卷 远方\n卷前介绍。\n第一章 归途\n正文丙。');
+  assert.deepEqual(chapters.map(c=>c.title),['序言','第一章 出发','第二章 来信','第二卷 远方','第一章 归途']);
+  const tree=chapterTree(chapters);
+  assert.equal(tree.length,3);assert.equal(tree[0].label,'序言');
+  assert.deepEqual(tree[1].subitems.map(c=>c.label),['第一章 出发','第二章 来信']);
+  assert.deepEqual(tree[2].subitems.map(c=>c.label),['卷首','第一章 归途']);
+  assert.ok(chapters[3].content.includes('卷前介绍。'));
+  assert.equal(restoredChapter(chapters,{chapter:2}),1);
+  assert.equal(restoredChapter(chapters,{chapter:2,layoutVersion:2}),2);
+  assert.equal(restoredChapter(chapters,{chapter:100}),chapters.length-1);
+  assert.equal(restoredChapter(chapters,{chapter:-10,layoutVersion:2}),0);
+  assert.equal(chapterTree(splitChapters('第一卷 同名\n第一章 A\n甲\n第二卷 同名\n第一章 A\n乙')).length,2);
+  assert.equal(chapterTree(splitChapters('Volume I Start\nChapter 1\nText\nVolume II End\nChapter 1\nMore')).length,2);
+  assert.equal(chapterTree(splitChapters('卷一 起点\n第一章 A\n甲\n卷二 终点\n第一章 B\n乙')).length,2);
 });

@@ -88,3 +88,11 @@ statements from `schema.sql` to enable the review planner.
 - EPUB 内容经 DOMPurify 清理，禁用书内脚本并设置独立 CSP，阻止外部资源加载。依赖固定版本静态自托管，许可和版本见 `/reader/credits.html`，不依赖外部 CDN。只支持无 DRM 的 EPUB。
 
 本地预览：`node scripts/reader-local.mjs`，本地管理员口令仅为 `reader-local-only`，只绑定 127.0.0.1；开发数据在临时目录的独立 SQLite 文件。此工具需 Python 3（仅开发测试使用，线上不需要）。验证：`node --test tests/reader.test.mjs tests/rings.test.mjs`，包括真实 SQLite 上传分片还原、权限、跨站拒绝、重复文件、大小限制、事务回滚和上下架。
+
+### 分卷目录与翻页方式
+
+TXT 的卷、章标题分别独占一行，例如 `第一卷 山间`、`第一章 出发`、`第二章 来信`、`第二卷 远方`。也支持 `卷一`、`第一部`、`Volume I` 等形式。卷标题是可折叠目录组，卷前有正文时保留为“卷首”；每卷可重新从第一章编号。未分卷的旧文件仍直接显示章节。示例文件：`/reader/example-volumes.txt`。EPUB 保留原有嵌套目录。
+
+点击“目录”打开左侧栏，支持章节搜索和当前位置高亮。桌面侧栏可持续显示，手机以抽屉展开，选章后收起。四种阅读方式位于“Aa 设置 → 翻页方式”：连续滚动、横向翻页（无动画）、横向滑动、上下翻页。TXT 横向模式按实际可视区域使用 CSS 分栏，支持按钮、方向键、PageUp / PageDown、鼠标滚轮和触屏横滑；上下模式按一屏步进。EPUB 复用排版组件的分页和滚动。字体、窗口宽度变化后重新排版。旧 TXT 进度和书签按旧章节编号映射到新的分卷章节。
+
+可选浏览器集成检查：运行本地预览后执行 `node scripts/reader-browser-check.mjs`，需要可用的 Playwright 与 Edge；`READER_PLAYWRIGHT_PATH` 可指向已有 Playwright 的 index.mjs，`READER_SCREENSHOT_DIR` 可指定截图目录。检查采用独立生成的 TXT / EPUB 响应，不上传、修改线上书籍。
