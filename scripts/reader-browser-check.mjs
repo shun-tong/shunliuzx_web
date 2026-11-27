@@ -57,7 +57,7 @@ try{
   await mode('vertical');await page.locator('#next').click();await settle();
   assert.ok(await page.locator('#reading-surface').evaluate(v=>v.scrollTop)>0);
   // Restore after refresh, then reflow and open the directory on a small screen.
-  await page.reload();await page.locator(`[data-read="${id}"]`).first().click();await page.locator('#text-content h1').waitFor();
+  await page.reload();await page.locator('#text-content h1').waitFor();
   assert.equal(await page.locator('#reader').getAttribute('data-mode'),'vertical');
   await page.setViewportSize({width:390,height:844});await mode('paginated');await page.locator('#toc-open').click();
   await page.getByRole('button',{name:'第一章 归途',exact:true}).click();

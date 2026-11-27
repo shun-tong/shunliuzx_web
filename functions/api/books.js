@@ -2,19 +2,7 @@ import { db, json, missingDb, requireAdmin } from '../_lib.js';
 
 export const MAX_BOOK_BYTES = 10 * 1024 * 1024;
 const CHUNK_BYTES = 128 * 1024;
-const fields = 'id, title, author, description, format, size, created_at, archived';
-
-async function setup(database) {
-  await database.prepare(`CREATE TABLE IF NOT EXISTS reader_books (
-    id TEXT PRIMARY KEY, title TEXT NOT NULL, author TEXT NOT NULL DEFAULT '',
-    description TEXT NOT NULL DEFAULT '', format TEXT NOT NULL, size INTEGER NOT NULL,
-    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, archived INTEGER NOT NULL DEFAULT 0
-  )`).run();
-  await database.prepare(`CREATE TABLE IF NOT EXISTS reader_chunks (
-    book_id TEXT NOT NULL, part INTEGER NOT NULL, data TEXT NOT NULL,
-    PRIMARY KEY (book_id, part)
-  )`).run();
-}
+import { BOOK_FIELDS as fields, setupReader as setup, publishedSerial, exportSerialText } from '../_reader-store.js';
 
 function text(value, max) { return String(value ?? '').trim().slice(0, max); }
 function fail(message, status = 400) { return json({ error: message }, { status }); }
@@ -35,12 +23,14 @@ export async function onRequestGet({ request, env }) {
   const url = new URL(request.url), id = url.searchParams.get('id');
   const admin = await requireAdmin(request, env);
   if (!id) {
-    const { results } = await database.prepare(`SELECT ${fields} FROM reader_books ${admin ? '' : 'WHERE archived = 0'} ORDER BY created_at DESC, id DESC`).all();
+    const { results } = await database.prepare(`SELECT ${fields}, (SELECT count(*) FROM reader_chapters WHERE book_id=reader_books.id AND published_at IS NOT NULL) AS published_count, (SELECT published_updated_at FROM reader_serials WHERE book_id=reader_books.id) AS serial_updated_at FROM reader_books ${admin ? '' : "WHERE archived = 0 AND (format != 'serial' OR EXISTS (SELECT 1 FROM reader_chapters WHERE book_id=reader_books.id AND published_at IS NOT NULL))"} ORDER BY coalesce((SELECT published_updated_at FROM reader_serials WHERE book_id=reader_books.id),created_at) DESC, id DESC`).all();
     return json({ items: results, admin });
   }
   const item = await database.prepare(`SELECT ${fields} FROM reader_books WHERE id = ?`).bind(id).first();
+  if (item?.format === 'serial' && !admin && !(await database.prepare('SELECT id FROM reader_chapters WHERE book_id=? AND published_at IS NOT NULL LIMIT 1').bind(id).first())) return fail('这部作品还没有已发布章节',404);
   if (!item || (item.archived && !admin)) return fail('这本书不存在或已经下架', 404);
   if (!url.searchParams.has('file')) return json({ item });
+  if(item.format==='serial'){const reading=await publishedSerial(database,id);if(!reading.chapters.length)return fail('还没有已发布章节可导出',404);return new Response(new TextEncoder().encode(exportSerialText(reading)),{headers:{'content-type':'application/octet-stream','content-disposition':`attachment; filename="novel.txt"; filename*=UTF-8''${encodeURIComponent(item.title)}.txt`,'cache-control':'private, no-store','x-content-type-options':'nosniff'}});}
   const { results } = await database.prepare('SELECT data FROM reader_chunks WHERE book_id = ? ORDER BY part').bind(id).all();
   const bytes = new Uint8Array(item.size);
   let offset = 0;

@@ -5,6 +5,7 @@ import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { webcrypto } from 'node:crypto';
 import * as books from '../functions/api/books.js';
+import * as serials from '../functions/api/serials.js';
 import * as auth from '../functions/api/auth.js';
 import * as session from '../functions/api/session.js';
 import { SqliteDatabase } from './sqlite-local.mjs';
@@ -12,7 +13,7 @@ globalThis.crypto ??= webcrypto;
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const port=Number(process.env.READER_PORT || 8789);
 const env={ SITE_DB:new SqliteDatabase(path.join(os.tmpdir(),'shunliuzx-reader-dev.sqlite')), ADMIN_PASSWORD:'reader-local-only', SESSION_SECRET:'reader-local-development-secret' };
-const handlers={'/api/books':books,'/api/auth':auth,'/api/session':session};
+const handlers={'/api/books':books,'/api/serials':serials,'/api/auth':auth,'/api/session':session};
 http.createServer(async(incoming,outgoing)=>{
   try {
     const url=new URL(incoming.url,`http://127.0.0.1:${port}`);

@@ -56,6 +56,14 @@ export function chapterTree(chapters) {
 
 export function restoredChapter(chapters, position) {
   const index = Math.max(0, Math.floor(Number(position?.chapter) || 0));
+  if (position?.chapterId) {
+    const found=chapters.findIndex(chapter=>chapter.id===position.chapterId);
+    return found>=0 ? found : Math.min(index,chapters.length-1);
+  }
+  if(chapters[0]?.serial){
+    const found=chapters.findIndex(chapter=>position?.layoutVersion===2 ? chapter.sourceIndex>=index && chapter.sourceIndex!=null : chapter.legacyIndex>=index && chapter.legacyIndex!=null);
+    return found>=0 ? found : Math.min(index,chapters.length-1);
+  }
   if (position?.layoutVersion === 2) return Math.min(index, chapters.length - 1);
   // Earlier readers counted bare volume headings as chapters. Migrate saved positions.
   const match = chapters.findIndex(c => c.legacyIndex >= index);
