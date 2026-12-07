@@ -7,7 +7,7 @@
     button.classList.toggle("active",button.dataset.themeSet===theme);
     button.onclick=()=>{localStorage.setItem("sl-theme",button.dataset.themeSet);document.body.dataset.theme=button.dataset.themeSet;document.querySelectorAll("[data-theme-set]").forEach(b=>b.classList.toggle("active",b===button))};
   });
-  const entries=[["/","控制台","HOME"],["/quotes/","名句档案","Q-01"],["/schedule/","日程备忘","S-02"],["/blog/","记录库","B-03"],["/review/","复习计划","R-04"],["/timetable/","课表","T-05"],["/chat/","对话","C-06"]];
+  const entries=[["/","控制台","HOME"],["/quotes/","名句档案","Q-01"],["/schedule/","日程备忘","S-02"],["/blog/","记录库","B-03"],["/review/","复习计划","R-04"],["/timetable/","课表","T-05"],["/chat/","对话","C-06"],["/brick-breaker/","三维弹球","G-09"]];
   const current=location.pathname.replace(/index\.html$/,"");
   document.querySelectorAll(".nav").forEach(nav=>nav.innerHTML=entries.map(([href,label,code])=>'<a href="'+href+'"'+(current===href?' class="active" aria-current="page"':'')+'><b>'+label+'</b><span>'+code+'</span></a>').join(""));
   let session;

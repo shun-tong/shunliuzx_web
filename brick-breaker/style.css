@@ -1,0 +1,12 @@
+html { color-scheme: dark; }
+.arcade { position: relative; max-width: 1280px; margin-inline: auto; }
+.arcade-home { color: var(--muted); }
+.arcade-header h1 { margin: 12px 0; font-size: clamp(28px, 5vw, 44px); }
+.arcade-controls { line-height: 2; }
+.arcade-controls kbd { border: 1px solid var(--line); padding: 2px 7px; margin-left: 8px; background: var(--panel-2); }
+.arcade-controls kbd:first-child { margin-left: 0; }
+.arcade-screen { display: grid; aspect-ratio: 16 / 9; background: var(--panel); border: 1px solid var(--line); }
+.arcade-launch { display: grid; place-items: center; }
+.arcade-screen iframe { width: 100%; height: 100%; border: 0; }
+.arcade-screen [hidden] { display: none; }
+.arcade-note { color: var(--muted); line-height: 1.6; }

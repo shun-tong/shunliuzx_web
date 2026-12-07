@@ -10,6 +10,7 @@ Routes:
 - `/blog/`
 - `/review/` admin only
 - `/rings/` multiplayer text deduction game
+- `/brick-breaker/` single-player Unity WebGL game
 
 `/status/` is deprecated and hidden from navigation.
 

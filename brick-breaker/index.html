@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="用三视图打砖块，在接球前按空格弹刀。">
+  <title>三维弹球 · shunliuzx.com</title>
+  <link rel="stylesheet" href="/assets/site.css">
+  <link rel="stylesheet" href="./style.css">
+  <script src="./page.js" defer></script>
+</head>
+<body data-theme="wolf">
+  <main class="content arcade">
+    <header class="arcade-header">
+      <div>
+        <a class="arcade-home" href="/">返回首页</a>
+        <h1>三维弹球</h1>
+      </div>
+    </header>
+    <p class="arcade-controls"><kbd>WASD</kbd> 移动挡板 <kbd>Enter</kbd> 发球 <kbd>Space</kbd> 弹刀</p>
+    <div class="arcade-screen">
+      <div class="arcade-launch">
+        <button type="button" class="primary" id="load-game">加载游戏</button>
+      </div>
+      <iframe id="game" title="三维弹球游戏" allow="fullscreen" allowfullscreen hidden></iframe>
+    </div>
+    <p class="arcade-note">请使用带键盘的电脑。载入后点击游戏里的 Start，接球前按空格，在 0.4 秒内接到球即可弹向最近的砖块。</p>
+  </main>
+</body>
+</html>

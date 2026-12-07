@@ -1,0 +1,9 @@
+{
+  "loader": "./Build/arena-web.loader.js",
+  "dataUrl": "./Build/arena-web.data",
+  "frameworkUrl": "./Build/arena-web.framework.js",
+  "codeUrl": "./Build/arena-web.wasm",
+  "companyName": "ShunLiuZX",
+  "productName": "3D Brick Breaker",
+  "productVersion": "0.1"
+}
