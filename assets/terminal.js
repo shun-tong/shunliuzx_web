@@ -161,6 +161,41 @@ async function collection(){
   }
 }
 const hours=(key,label,val="",max=99999)=>field(key,label,val,"number",`min="0" max="${max}" step="0.1" required`);
+function changeYear(subjects,days){
+  const rows=[
+    ...subjects.map(x=>({type:"subject",id:x.id,from:x.exam_date,label:x.name})),
+    ...days.map(x=>({type:"day",id:x.id,from:x.day,label:"每日时间 · "+x.available_hours+" h"}))
+  ];
+  const months=[...new Set(rows.map(x=>x.from.slice(0,7)))].sort().reverse();
+  const current=date().slice(0,4)+"-01";
+  const initial=months.includes(current)?current:months[0];
+  popup("批量改年份",'<label>原月份<select id="month">'+months.map(m=>
+    '<option '+(m===initial?"selected":"")+'>'+esc(m)+'</option>').join("")+
+    '</select></label>'+field("year","改为年份",Number(initial.slice(0,4))+1,"number",'id="year" min="1000" max="9999" required')+
+    '<div id="preview"></div>',async()=>{
+      const changes=selected();
+      if(!changes.length)throw Error("请选择需要修改的记录");
+      const result=await save("review",{changes},"PATCH");
+      toast("已更新 "+result.updated+" 条"+(result.updated<changes.length?"，其余记录已变更，请核对":""));
+    },"确认修改");
+  const target=r=>$("year").value+r.from.slice(4);
+  const selected=()=>[...$("preview").querySelectorAll("input:checked")].map(el=>{
+    const r=rows[el.value];
+    return {type:r.type,id:r.id,from:r.from,to:target(r)};
+  });
+  function preview(){
+    $("preview").innerHTML=rows.map((r,i)=>{
+      if(!r.from.startsWith($("month").value+"-"))return "";
+      const conflict=r.type==="day"&&days.some(d=>d.id!==r.id&&d.day===target(r));
+      return `<label class="check"><input type="checkbox" value="${i}" ${conflict?"disabled":"checked"}>
+        <span>${esc(r.label)}<br><small>${esc(r.from)} → ${esc(target(r))}${conflict?" · 已有安排":""}</small></span></label>`;
+    }).join("");
+  }
+  $("month").onchange=preview;
+  $("year").oninput=preview;
+  preview();
+}
+
 async function review(){
   const {subjects,days}=await api("/api/review");
   const active=subjects.filter(x=>x.exam_date>=date());
@@ -173,19 +208,27 @@ async function review(){
     gap=Math.max(gap,need-available(x.exam_date));
   }
   const budget=available(active.at(-1)?.exam_date||"");
-  view.innerHTML=`<header><h2>备考总览</h2><strong>总${gap>0?"缺口":"富余"}　${(gap||budget-need).toFixed(1)} h</strong></header>
+  view.innerHTML=`<header><h2>备考总览</h2>${subjects.length||days.length?'<button id="changeYear">批量改年份</button>':""}<strong>总${gap>0?"缺口":"富余"}　${(gap||budget-need).toFixed(1)} h</strong></header>
     <p>待复习 ${need.toFixed(1)} h　 /　 考期内可用 ${budget.toFixed(1)} h</p>
     <div class="columns"><section><header><h2>科目</h2>${add("添加科目")}</header>
     ${subjects.map(x=>`<article><div class="grow"><small>${esc(x.exam_date)}　/　${x.exam_date<date()?"已结束":"剩余 "+Math.round((Date.parse(x.exam_date)-Date.parse(date()))/86400000)+" 天"}</small>
     <h3>${esc(x.name)}</h3><p>${esc(x.note)}</p><progress value="${+x.spent_hours}" max="${+x.total_hours||1}"></progress>
     <p>已用 ${+x.spent_hours} / ${+x.total_hours} h　·　考前可用 ${available(x.exam_date)} h</p>
-    <button id="log${x.id}">记录进度</button></div>${tool("del"+x.id,"Trash2","删除科目")}</article>`).join("")||empty("暂无科目")}</section>
+    <button id="log${x.id}">记录进度</button></div>${tool("edit"+x.id,"Pencil","编辑科目与考试日期")}${tool("del"+x.id,"Trash2","删除科目")}</article>`).join("")||empty("暂无科目")}</section>
     <section><header><h2>每日时间</h2><button id="day">${icon("Plus")}安排</button></header>
     ${days.map(x=>`<article><div class="grow">${esc(x.day)}　${+x.available_hours} h<p>${esc(x.note)}</p></div>${tool("day"+x.id,"Pencil","编辑")}${tool("delday"+x.id,"Trash2","删除时间")}</article>`).join("")||empty("暂无安排")}</section></div>`;
-  $("new").onclick=()=>popup("添加科目",field("name","科目","","text","required")+field("exam_date","考试日期",date(7),"date","required")+hours("total_hours","预计总时长")+hours("spent_hours","已用小时",0)+area("note","备注"),d=>save("review",{type:"subject",...d}));
-  const plan=(x={})=>popup("每日时间",field("day","日期",x.day||date(),"date",x.day?"readonly":"required")+hours("available_hours","可用小时",x.available_hours,24)+area("note","备注",x.note),d=>save("review",{type:"day",...d}));
+  if($("changeYear"))$("changeYear").onclick=()=>changeYear(subjects,days);
+  const subject=(x={})=>popup(x.id?"编辑科目":"添加科目",
+    field("name","科目",x.name,"text","required")+field("exam_date","考试日期",x.exam_date||date(7),"date","required")+
+    hours("total_hours","预计总时长",x.total_hours)+(x.id?"":hours("spent_hours","已用小时",0))+area("note","备注",x.note),
+    d=>save("review",{type:"subject",id:x.id,from:x.exam_date,...d},x.id?"PATCH":"POST"));
+  $("new").onclick=()=>subject();
+  const plan=(x={})=>popup("每日时间",field("day","日期",x.day||date(),"date","required")+
+    hours("available_hours","可用小时",x.available_hours,24)+area("note","备注",x.note),
+    d=>save("review",{type:"day",id:x.id,from:x.day,...d},x.id?"PATCH":"POST"));
   $("day").onclick=()=>plan();
   for(const x of subjects){
+    $("edit"+x.id).onclick=()=>subject(x);
     $("log"+x.id).onclick=()=>popup(x.name,'<select name="mode" aria-label="记录方式"><option value="add_hours">新增时长</option><option value="spent_hours">更正累计时长</option></select>'+hours("amount","小时",0.5),d=>save("review",{id:x.id,[d.mode]:d.amount},"PATCH"));
     remove(x.id,"review?type=subject",render);
   }
