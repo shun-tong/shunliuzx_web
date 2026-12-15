@@ -1,6 +1,9 @@
 import { body, db, json, missingDb, requireAdmin, role } from "../_lib.js";
 
 function normalize(input) {
+  if (typeof input?.title !== "string" || !input.title.trim() ||
+      typeof input.content !== "string" || !input.content.trim() ||
+      typeof input.visible !== "boolean") return null;
   return {
     title: input.title || "",
     summary: input.summary || "",
@@ -26,6 +29,7 @@ export async function onRequestPost({ request, env }) {
   const database = db(env);
   if (!database) return missingDb();
   const input = normalize(await body(request));
+  if (!input) return json({error:"请填写标题、正文并确认可见性"},{status:400});
   await database.prepare("insert into blog_posts (title, summary, content, tag, visible) values (?, ?, ?, ?, ?)")
     .bind(input.title, input.summary, input.content, input.tag, input.visible)
     .run();
@@ -38,6 +42,7 @@ export async function onRequestPatch({ request, env }) {
   if (!database) return missingDb();
   const raw = await body(request);
   const input = normalize(raw);
+  if (!input || !Number.isSafeInteger(Number(raw.id))) return json({error:"请确认文章编号、标题、正文和可见性"},{status:400});
   await database.prepare("update blog_posts set title = ?, summary = ?, content = ?, tag = ?, visible = ?, updated_at = current_timestamp where id = ?")
     .bind(input.title, input.summary, input.content, input.tag, input.visible, raw.id)
     .run();

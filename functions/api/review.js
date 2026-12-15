@@ -14,7 +14,15 @@ export async function onRequestPost({ request, env }) {
   const database = db(env);
   if (!database) return missingDb();
   const input = await body(request);
-  if (input.type === "day") {
+  const day = input.type === "day";
+  const date = day ? input.day : input.exam_date;
+  const validHours = n => typeof n !== "boolean" && n != null && String(n).trim() && Number.isFinite(Number(n)) && Number(n) >= 0;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(Date.parse(date)) || new Date(date).toISOString().slice(0,10) !== date)
+    return json({error:"日期无效"},{status:400});
+  if (day ? !validHours(input.available_hours) || Number(input.available_hours)>24 :
+      !String(input.name||"").trim() || !validHours(input.total_hours) || !validHours(input.spent_hours ?? 0))
+    return json({error:"请检查科目与时长，每日最多 24 小时"},{status:400});
+  if (day) {
     await database.prepare("insert into review_days (day, available_hours, note) values (?, ?, ?) on conflict(day) do update set available_hours = excluded.available_hours, note = excluded.note")
       .bind(input.day || "", Number(input.available_hours || 0), input.note || "")
       .run();

@@ -1,1 +1,1 @@
-export { onRequestGet, onRequestPost } from "./timetable_ai.js";
+export { onRequest } from "../_paused.js";

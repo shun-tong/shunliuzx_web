@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" fill="none">
+ <defs>
+  <pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" stroke="#fff" opacity=".12"/></pattern>
+  <pattern id="bars" width="7" height="10" patternUnits="userSpaceOnUse"><path d="M2 0v10" stroke="#fff" stroke-width="3"/></pattern>
+ </defs>
+ <path fill="#282a30" d="M490 0h270v300H212z"/>
+ <path fill="url(#grid)" d="M365 0h395v300H160z"/>
+ <path fill="#eee" opacity=".09" d="M636 0h124v113L600 300H325z"/>
+ <path stroke="#eee" opacity=".4" d="M300 300 578 0m160 0L460 300M702 0v300M340 150h420"/>
+ <g transform="translate(542 150)" stroke="#eee" opacity=".38">
+  <circle r="117" stroke-dasharray="2 6"/><circle r="103"/><path d="M0-135v270M-135 0h270"/>
+ </g>
+ <path fill="#eee" d="M450 62l77 40 41-27-17 27 96-55-57 110-50 79-35-49-1-21 36 40 42-70-35 28 17-41 49-46-83 51-11 33-21-62-48-37z"/>
+ <path fill="#aaa" d="m450 62 48 37 20 63-35-25zM540 206l42-70-18 53-24 47z"/>
+ <path fill="url(#bars)" d="M645 266h93v15h-93z"/>
+ <path stroke="white" d="M713 20h24v24M381 200 290 300m110-100-91 100"/>
+</svg>

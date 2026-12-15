@@ -1,67 +1,20 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>对话终端 / shunliuzx.com</title>
-  <link rel="stylesheet" href="../assets/site.css">
-  <style>
-    .locked{max-width:620px}.chat-layout{align-items:stretch}.persona-form textarea{min-height:130px}.chat-window{min-height:520px;display:grid;grid-template-rows:auto 1fr auto;gap:12px}.chat-log{border:1px solid var(--line);background:rgba(255,255,255,.015);padding:12px;overflow:auto;max-height:560px}.msg{margin:0 0 12px;display:flex}.msg .bubble{max-width:min(760px,92%);border:1px solid var(--line);background:var(--panel);padding:11px 12px;white-space:pre-wrap;line-height:1.65}.msg.user{justify-content:flex-end}.msg.user .bubble{border-color:var(--accent);background:rgba(255,255,255,.07)}.msg.assistant .bubble{box-shadow:inset 3px 0 0 var(--accent)}.chat-input{display:grid;grid-template-columns:1fr auto;gap:10px}.chat-input textarea{min-height:72px;resize:vertical}.chat-meta{display:flex;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:12px}.danger-row{display:flex;gap:8px;flex-wrap:wrap}.config-list{display:grid;gap:6px;margin:10px 0 0}.config-list span{display:flex;justify-content:space-between;gap:12px;border:1px solid var(--line);padding:7px 9px;color:var(--muted);font-size:12px}.config-list b{color:var(--text)}@media(max-width:860px){.chat-input{grid-template-columns:1fr}.chat-window{min-height:420px}}
-  </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>shunliuzx.com</title>
+  <link rel="stylesheet" href="/assets/terminal.css">
+  <script type="module" src="/assets/terminal.js"></script>
 </head>
-<body data-page="chat" data-theme="wolf">
-  <div class="shell">
-    <aside class="sidebar">
-      <div class="brand"><div class="mark">SL</div><div><h1>对话终端</h1><p>Private character line</p></div></div>
-      <nav class="nav">
-        <a href="/"><b>控制台</b><span>HOME</span></a>
-        <a href="/quotes/"><b>名句档案</b><span>Q-01</span></a>
-        <a href="/schedule/"><b>日程备忘</b><span>S-02</span></a>
-        <a href="/blog/"><b>记录库</b><span>B-03</span></a>
-        <a href="/review/"><b>复习计划</b><span>R-04</span></a>
-        <a href="/timetable/"><b>课表</b><span>T-05</span></a>
-        <a class="active" href="/chat/"><b>对话</b><span>C-06</span></a>
-      </nav>
-      <div class="themebox"><div class="seg"><button data-theme-set="wolf">冷白</button><button data-theme-set="amber">琥珀</button></div></div>
-    </aside>
-    <main class="content">
-      <section class="topline"><div><div class="kicker">C-06 / Admin Only</div><h2>对话终端</h2></div><div class="statusbar"><span class="chip" id="modelChip">DEEPSEEK</span><span class="chip">PRIVATE</span></div></section>
-      <section class="grid" id="chatLocked">
-        <div class="panel span-8 locked">
-          <h3>需要管理员权限</h3>
-          <p>这个板块会调用你的 DeepSeek API，并保存私人对话记录。请先在左侧输入管理员口令登录。</p>
-        </div>
-      </section>
-      <section class="grid chat-layout" id="chatApp" style="display:none">
-        <div class="panel span-4">
-          <h3>人设卡</h3>
-          <form class="form persona-form" id="personaForm">
-            <input id="characterName" required placeholder="角色名">
-            <textarea id="personaText" required placeholder="人设、语气、关系、边界"></textarea>
-            <textarea id="openingText" placeholder="开场白"></textarea>
-            <button class="primary" type="submit">保存人设</button>
-          </form>
-          <div class="notice" id="settingsNotice">等待载入。</div>
-          <div class="config-list" id="configList"></div>
-          <div class="danger-row"><button class="danger" id="clearChatBtn" type="button">清空对话</button></div>
-        </div>
-        <div class="panel span-8 chat-window">
-          <div>
-            <h3>线路</h3>
-            <div class="chat-meta"><span id="readyText">检查 DeepSeek 连接...</span><span id="countText">0 条记录</span></div>
-          </div>
-          <div class="chat-log" id="chatLog"></div>
-          <form class="chat-input" id="chatForm">
-            <textarea id="messageText" required placeholder="输入消息"></textarea>
-            <button class="primary" type="submit">发送</button>
-          </form>
-        </div>
-      </section>
-      <footer>© 2026 shunliuzx.com</footer>
-    </main>
-  </div>
-  <script src="/assets/common.js"></script>
-  <script src="../assets/site.js"></script>
-  <script src="/assets/chat.js"></script>
+<body>
+  <aside id="rail"></aside>
+  <main>
+    <header id="bar"></header>
+    <div id="view" aria-live="polite">正在连接…</div>
+    <footer>SHUNLIUZX.COM　 /　 PERSONAL TERMINAL <span>© 2026</span></footer>
+  </main>
+  <dialog id="modal"></dialog>
+  <div id="feedback" role="status" hidden></div>
 </body>
 </html>

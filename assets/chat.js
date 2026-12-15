@@ -1,5 +1,5 @@
-(async()=>{
- const $=id=>document.getElementById(id),{api,esc}=Site;
+export async function chat({api,esc,toast}){
+ const $=id=>document.getElementById(id);
  let messages=[],busy=false,retryMessage=null;
  const retry=document.createElement("button");retry.type="button";retry.textContent="重试上一条";retry.hidden=true;$("chatForm").after(retry);
  function draw(){
@@ -12,10 +12,8 @@
   $("characterName").value=data.settings.character_name||"Terminal";$("personaText").value=data.settings.persona||"";$("openingText").value=data.settings.opening||"";
   $("modelChip").textContent=data.model;$("readyText").textContent=data.deepseekReady?"线路就绪":"请配置 DeepSeek 密钥";draw();
  }
- const session=await api("/api/session");if(session.role!=="admin")return;
- $("chatLocked").style.display="none";$("chatApp").style.display="grid";
  await load().catch(e=>$("settingsNotice").textContent=e.message);
- $("personaForm").onsubmit=async e=>{e.preventDefault();await api("/api/chat",{method:"PATCH",body:JSON.stringify({character_name:$("characterName").value,persona:$("personaText").value,opening:$("openingText").value})});$("settingsNotice").textContent="人设已保存"};
+ $("personaForm").onsubmit=async e=>{e.preventDefault();try{await api("/api/chat",{method:"PATCH",body:JSON.stringify({character_name:$("characterName").value,persona:$("personaText").value,opening:$("openingText").value})});$("settingsNotice").textContent="人设已保存"}catch(e){toast(e.message)}};
  async function send(text,isRetry=false){
   if(busy||!text)return;busy=true;retry.hidden=true;retryMessage=text;
   const button=$("chatForm").querySelector("button");button.disabled=true;button.textContent="回复中…";$("clearChatBtn").disabled=true;
@@ -40,9 +38,9 @@
   }catch(e){$("settingsNotice").textContent=(e.name==="AbortError"?"回复超时":e.message)+"；可以重试，输入已保留";retry.hidden=false}
   finally{clearTimeout(timer);busy=false;button.disabled=false;button.textContent="发送";$("clearChatBtn").disabled=false}
  }
- $("chatForm").onsubmit=e=>{e.preventDefault();const text=$("messageText").value.trim();send(text,retryMessage===text).catch(e=>Site.toast(e.message))};
+ $("chatForm").onsubmit=e=>{e.preventDefault();const text=$("messageText").value.trim();send(text,retryMessage===text).catch(e=>toast(e.message))};
  retry.onclick=async()=>{await send(retryMessage,true)};
  $("messageText").addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key==="Enter"){e.preventDefault();$("chatForm").requestSubmit()}});
  $("messageText").placeholder="输入消息（Ctrl + Enter 发送）";
- $("clearChatBtn").onclick=async()=>{if(busy)return;const result=await api("/api/chat",{method:"DELETE"});if(result.cancelled)return;messages=[];retryMessage=null;retry.hidden=true;draw();$("settingsNotice").textContent="对话已清空"};
-})().catch(e=>Site.toast(e.message));
+ $("clearChatBtn").onclick=async()=>{if(busy||!confirm('确定清空对话？'))return;try{await api("/api/chat",{method:"DELETE"})}catch(e){toast(e.message);return}messages=[];retryMessage=null;retry.hidden=true;draw();$("settingsNotice").textContent="对话已清空"};
+}
